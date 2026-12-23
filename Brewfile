@@ -22,9 +22,9 @@ brew "git-delta"    # git diff の見た目改善 (.gitconfig で pager に紐�
 brew "jq"           # JSON プロセッサ
 brew "atuin"        # 暗号化シェル履歴同期 (Ctrl-R を置換、.config/atuin/config.toml)
 
-# ターミナル
-tap "manaflow-ai/cmux"
-cask "cmux"
+# ターミナル (arm64 専用。手動導入済みの Herdr.app は macOS のアプリ管理保護で brew への引き継ぎに失敗しうるため skip)
+cask "herdr-app" if Hardware::CPU.arm? &&
+                    (!File.exist?("/Applications/Herdr.app") || Dir.exist?("#{HOMEBREW_PREFIX}/Caskroom/herdr-app"))
 
 # フォント (Nerd Font: nvim devicons / starship アイコン用。ghostty と揃える)
 cask "font-jetbrains-mono-nerd-font"
