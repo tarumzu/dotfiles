@@ -24,9 +24,10 @@ export EDITOR=nvim
 # man を nvim の :Man! で開く (syntax highlight / 折返し / `/` 検索が効く)
 export MANPAGER='nvim +Man!'
 
-# bat の light テーマ (Ghostty の TokyoNight Day に合わせる)
+# bat のテーマ (端末の背景色に応じて自動選択。BAT_THEME を固定すると delta の自動判定も効かない)
 if command -v bat > /dev/null; then
-  export BAT_THEME=OneHalfLight
+  export BAT_THEME_LIGHT=OneHalfLight
+  export BAT_THEME_DARK=OneHalfDark
 fi
 
 # direnv

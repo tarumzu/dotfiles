@@ -5,7 +5,7 @@
   diffFilter = delta --color-only
 [delta]
   navigate = true   # n / N で diff セクション間ジャンプ
-  light = true      # Ghostty の TokyoNight Day (light) に合わせる
+  # light / dark は固定せず、端末の背景色から自動判定させる
 [include]
   path = ~/.gitconfig_user
 [include]
