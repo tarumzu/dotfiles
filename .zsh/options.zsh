@@ -29,7 +29,7 @@ setopt inc_append_history    # 履歴をインクリメンタルに追加
 typeset -U path cdpath fpath manpath  # 重複要素を自動的に削除
 path=(
     $HOME/bin(N-/)
-    /usr/local/bin(N-/)
-    /usr/local/sbin(N-/)
     $path
+    /usr/local/bin(N-/)   # Homebrew (/opt/homebrew) を優先するため後ろに置く
+    /usr/local/sbin(N-/)
 )

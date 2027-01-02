@@ -12,6 +12,8 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
     os.exit(1)
   end
 end
+-- lazy.nvim は起動時に無いディレクトリを runtimepath から外すので、パーサの置き場所を先に作る
+vim.fn.mkdir(vim.fn.stdpath("data") .. "/site", "p")
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({

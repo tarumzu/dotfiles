@@ -62,6 +62,13 @@ jobs:
               and (.branch | type == "string" and test("\\A[A-Za-z0-9._/-]+\\z"))
               and (.commit | type == "string" and test("\\A[0-9a-f]{40}\\z"))))
           ' "$RUNNER_TEMP/lazy-lock.json" > /dev/null
+          # clone に失敗したプラグインは lock から消え、固定が外れてしまうため拒否する
+          missing="$(jq -nr --slurpfile old .config/nvim/lazy-lock.json --slurpfile new "$RUNNER_TEMP/lazy-lock.json" \
+            '($old[0] | keys) - ($new[0] | keys) | join(", ")')"
+          if [ -n "$missing" ]; then
+            echo "::error::missing from the new lazy-lock.json (failed to clone, or removed without updating the lockfile): $missing"
+            exit 1
+          fi
           cp "$RUNNER_TEMP/lazy-lock.json" .config/nvim/lazy-lock.json
 
       - uses: peter-evans/create-pull-request@v8.1.4
