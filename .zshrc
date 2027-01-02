@@ -50,4 +50,7 @@ done
 # -------------------------------------
 # Profile-local 設定 (host 固有 / overlay 由来、gitignored)
 # -------------------------------------
-[ -f ~/.zsh/local.zsh ] && source ~/.zsh/local.zsh
+# && だとファイルが無い時に終了ステータスが 1 になり、最初のプロンプトがエラー表示になる
+if [ -f ~/.zsh/local.zsh ]; then
+  source ~/.zsh/local.zsh
+fi
