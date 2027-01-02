@@ -96,7 +96,6 @@ readonly CONFIG_LINKS=(
                        nvim          # Neovim (lazy.nvim, lazy-lock.json もリポジトリ管理)
                        sheldon       # zsh プラグイン定義
                        starship.toml # プロンプト設定
-                       ghostty       # Ghostty 設定 (XDG_CONFIG_HOME 配下を参照)
                        git           # global gitignore (XDG: ~/.config/git/ignore)
                        atuin         # atuin config.toml (encrypted history sync)
                       )

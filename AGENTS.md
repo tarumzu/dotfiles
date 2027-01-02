@@ -18,7 +18,7 @@ and applies macOS `defaults`.
   (works from any CWD); re-running should be a no-op where nothing changed.
 - `.zshrc` → sources `.zsh/*.zsh` modules (`options`, `aliases`, `tools`,
   `keybinds`, `prompt`), then `~/.zsh/local.zsh` if present.
-- `.config/` — XDG configs (nvim, sheldon, starship, ghostty, git, atuin),
+- `.config/` — XDG configs (nvim, sheldon, starship, git, atuin),
   symlinked as whole dirs/files by `CONFIG_LINKS` in `mac_setup.sh`.
 
 ## Machine-specific / private data — keep OUT of this repo
