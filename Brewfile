@@ -14,9 +14,8 @@ brew "ghq"          # リポジトリ管理 (g エイリアス)
 brew "fzf"          # ファジーファインダ (履歴 / 補完 / enhancd / g エイリアス)
 brew "fd"           # find の代替 (fzf 候補列挙)
 brew "ripgrep"      # grep の代替
-brew "direnv"       # ディレクトリ単位の環境変数
 brew "gh"           # GitHub CLI (PR / issue / workflow 操作)
-brew "asdf"         # 言語バージョン管理 (.zshrc / tools.zsh の JAVA_HOME helper が前提)
+brew "mise"         # 言語バージョン + ディレクトリ単位の環境変数 (.zsh/tools.zsh で activate)
 brew "bat"          # cat の代替 (syntax highlight, paging)
 brew "eza"          # ls の代替 (git-aware, icons)
 brew "git-delta"    # git diff の見た目改善 (.gitconfig で pager に紐付け)

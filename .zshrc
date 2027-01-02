@@ -18,11 +18,6 @@ if [[ -d "$HOMEBREW_HOME/share/zsh/functions" ]]; then
 fi
 
 # -------------------------------------
-# asdf
-# -------------------------------------
-export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
-
-# -------------------------------------
 # 補完初期化 (zplug が担っていた compinit を明示実行)
 # -------------------------------------
 # dump が 24h 超古い時だけフル compinit、それ以外は -C で高速化

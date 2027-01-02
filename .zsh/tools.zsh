@@ -12,12 +12,10 @@ if [ -d "$HOME/Library/Android/sdk" ]; then
   unset _p
 fi
 
-# JAVA_HOME を asdf-java で動的に追従 (asdf plugin add java 済みの場合のみ)
-_asdf_java_helper="${ASDF_DATA_DIR:-$HOME/.asdf}/plugins/java/set-java-home.zsh"
-if [ -f "$_asdf_java_helper" ]; then
-  . "$_asdf_java_helper"
+# mise: 言語バージョンとディレクトリ単位の環境変数 (java を入れていれば JAVA_HOME も追従する)
+if command -v mise > /dev/null; then
+  eval "$(mise activate zsh)"
 fi
-unset _asdf_java_helper
 
 # エディタ
 export EDITOR=nvim
@@ -28,11 +26,6 @@ export MANPAGER='nvim +Man!'
 if command -v bat > /dev/null; then
   export BAT_THEME_LIGHT=OneHalfLight
   export BAT_THEME_DARK=OneHalfDark
-fi
-
-# direnv
-if command -v direnv > /dev/null; then
-  eval "$(direnv hook zsh)"
 fi
 
 # fzf

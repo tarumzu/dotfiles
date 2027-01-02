@@ -161,6 +161,9 @@ fi
 # Brewfile に定義したパッケージを一括インストール
 brew bundle --file="${SCRIPT_DIR}/Brewfile"
 
+# asdf が残っていれば mise へ移行 (失敗時は asdf を残して続行。理由はスクリプト側が表示)
+"${SCRIPT_DIR}/asdf_to_mise.sh" || true
+
 # overlay: DOTFILES_OVERLAY=<git URL> を ~/.dotfiles-overlay に clone し
 # Brewfile.local / zsh/local.zsh を取り込む (未指定なら no-op)
 OVERLAY_DIR="${DOTFILES_OVERLAY_DIR:-${HOME}/.dotfiles-overlay}"
