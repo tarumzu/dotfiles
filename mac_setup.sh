@@ -81,17 +81,34 @@ if [ "$(defaults read -g NSAutomaticCapitalizationEnabled 2>/dev/null || true)" 
   defaults write -g NSAutomaticCapitalizationEnabled -bool false
 fi
 
+# git identity の既存値を控える (この後 ~/.gitconfig を張り替えると読めなくなる)
+gitname=$(git config -f "${HOME}/.gitconfig_user" user.name 2>/dev/null || true)
+gitemail=$(git config -f "${HOME}/.gitconfig_user" user.email 2>/dev/null || true)
+[ -z "$gitname" ]  && gitname=$(git config --global --includes user.name 2>/dev/null || true)
+[ -z "$gitemail" ] && gitemail=$(git config --global --includes user.email 2>/dev/null || true)
+
+# symlink を張る。既存の実体は消さずに日時付きで退避する
+# -n: 張り先が既に symlink dir の時、配下への再帰 symlink を防ぐ
+link() {
+  if [ -e "$2" ] && [ ! -L "$2" ]; then
+    local backup
+    backup="${2}_$(date "+%Y%m%d_%H%M%S")"
+    mv "$2" "$backup"
+    echo "Moved existing $2 to $backup"
+  fi
+  ln -nfs "$1" "$2"
+}
+
 # dotfilesコピー
 mkdir -p "${HOME}/.config"
 readonly DOT_FILES=(
                     .zshrc .zsh
                     .commit_template .gitconfig
                    )
-# -n: ~/.zsh 等が既に symlink dir の時、配下への再帰 symlink を防ぐ
 for file in "${DOT_FILES[@]}"; do
-  ln -nfs "${SCRIPT_DIR}/${file}" "${HOME}/${file}"
+  link "${SCRIPT_DIR}/${file}" "${HOME}/${file}"
 done
-# ~/.config 配下の symlink (実体ディレクトリなら退避してから張り替え)
+# ~/.config 配下の symlink
 readonly CONFIG_LINKS=(
                        nvim          # Neovim (lazy.nvim, lazy-lock.json もリポジトリ管理)
                        sheldon       # zsh プラグイン定義
@@ -101,18 +118,10 @@ readonly CONFIG_LINKS=(
                        atuin         # atuin config.toml (encrypted history sync)
                       )
 for path in "${CONFIG_LINKS[@]}"; do
-  if [ -e "${HOME}/.config/${path}" ] && [ ! -L "${HOME}/.config/${path}" ]; then
-    mv "${HOME}/.config/${path}" "${HOME}/.config/${path}_$(date "+%Y%m%d_%H%M%S")"
-  fi
-  ln -nfs "${SCRIPT_DIR}/.config/${path}" "${HOME}/.config/${path}"
+  link "${SCRIPT_DIR}/.config/${path}" "${HOME}/.config/${path}"
 done
 
-# git identity を ~/.gitconfig_user に書く (既存値を default に引き継ぐ)
-gitname=$(git config -f "${HOME}/.gitconfig_user" user.name 2>/dev/null || true)
-gitemail=$(git config -f "${HOME}/.gitconfig_user" user.email 2>/dev/null || true)
-[ -z "$gitname" ]  && gitname=$(git config user.name 2>/dev/null || true)
-[ -z "$gitemail" ] && gitemail=$(git config user.email 2>/dev/null || true)
-
+# git identity を ~/.gitconfig_user に書く
 if [ "$assume_yes" -eq 1 ]; then
   # -y: prompt せず現在値を使う (未設定なら警告のみ)
   [ -z "$gitname" ]  && echo "warn: git user.name is unset; set it in ~/.gitconfig_user later." >&2
@@ -165,20 +174,21 @@ brew bundle --file="${SCRIPT_DIR}/Brewfile"
 "${SCRIPT_DIR}/asdf_to_mise.sh" || true
 
 # overlay: DOTFILES_OVERLAY=<git URL> を ~/.dotfiles-overlay に clone し
-# Brewfile.local / zsh/local.zsh を取り込む (未指定なら no-op)
+# Brewfile.local / zsh/local.zsh を取り込む。clone 済みなら未指定でも更新する
 OVERLAY_DIR="${DOTFILES_OVERLAY_DIR:-${HOME}/.dotfiles-overlay}"
-if [ -n "${DOTFILES_OVERLAY:-}" ]; then
-  if [ ! -d "$OVERLAY_DIR/.git" ]; then
-    git clone "$DOTFILES_OVERLAY" "$OVERLAY_DIR"
-  else
-    git -C "$OVERLAY_DIR" pull --ff-only 2>/dev/null || true
-  fi
+if [ -d "$OVERLAY_DIR/.git" ]; then
+  git -C "$OVERLAY_DIR" pull --ff-only \
+    || echo "warn: could not update $OVERLAY_DIR; using it as is" >&2
+elif [ -n "${DOTFILES_OVERLAY:-}" ]; then
+  git clone "$DOTFILES_OVERLAY" "$OVERLAY_DIR"
 fi
 if [ -d "$OVERLAY_DIR/.git" ]; then
-  [ -f "$OVERLAY_DIR/Brewfile.local" ] && \
-    ln -nfs "$OVERLAY_DIR/Brewfile.local" "${SCRIPT_DIR}/Brewfile.local"
-  [ -f "$OVERLAY_DIR/zsh/local.zsh" ] && \
-    ln -nfs "$OVERLAY_DIR/zsh/local.zsh" "${HOME}/.zsh/local.zsh"
+  if [ -f "$OVERLAY_DIR/Brewfile.local" ]; then
+    link "$OVERLAY_DIR/Brewfile.local" "${SCRIPT_DIR}/Brewfile.local"
+  fi
+  if [ -f "$OVERLAY_DIR/zsh/local.zsh" ]; then
+    link "$OVERLAY_DIR/zsh/local.zsh" "${HOME}/.zsh/local.zsh"
+  fi
 fi
 # Brewfile.local (overlay 由来 or 手書き) があれば追加インストール
 if [ -f "${SCRIPT_DIR}/Brewfile.local" ]; then

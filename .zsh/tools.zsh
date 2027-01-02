@@ -12,6 +12,11 @@ if [ -d "$HOME/Library/Android/sdk" ]; then
   unset _p
 fi
 
+# mise への移行 (mac_setup.sh) が済むまでは asdf も使えるようにする (済めば ~/.asdf ごと無くなる)
+if [ -d "${ASDF_DATA_DIR:-$HOME/.asdf}/shims" ]; then
+  path=("${ASDF_DATA_DIR:-$HOME/.asdf}/shims" $path)
+fi
+
 # mise: 言語バージョンとディレクトリ単位の環境変数 (java を入れていれば JAVA_HOME も追従する)
 if command -v mise > /dev/null; then
   eval "$(mise activate zsh)"
