@@ -11,12 +11,6 @@ github = "zsh-users/zsh-history-substring-search"
 # branch: master
 rev = "14c8d2e0ffaee98f2df9850b19944f32546fdea5"
 
-# コマンド実行時間を計測 (wakatime)
-[plugins.zsh-wakatime]
-github = "wbinglee/zsh-wakatime"
-# branch: master
-rev = "98a877680cbf4a2360df7fa0ffc38b6f2b5cd1a0"
-
 # cd 強化
 [plugins.enhancd]
 github = "b4b4r07/enhancd"
