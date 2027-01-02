@@ -7,15 +7,20 @@ on:
     - cron: "0 0 * * 1" # 毎週月曜 00:00 UTC
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
+  # レビュー前のプラグインのコードを実行するため、書き込み権限も認証情報も渡さない
   update:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      lockfile: ${{ steps.lock.outputs.lockfile }}
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: rhysd/action-setup-vim@v1.6.2
         with:
@@ -27,6 +32,37 @@ jobs:
           export XDG_CONFIG_HOME="$PWD/.config"
           # sync = 不足プラグインの install + 既存の update + lazy-lock.json への書き戻し
           nvim --headless "+Lazy! sync" +qa
+
+      - name: Export lazy-lock.json
+        id: lock
+        run: echo "lockfile=$(base64 -w0 .config/nvim/lazy-lock.json)" >> "$GITHUB_OUTPUT"
+
+  # 書き込み権限を持つ側では、検証済みの lazy-lock.json だけを受け取る
+  pull-request:
+    needs: update
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate and write lazy-lock.json
+        env:
+          LOCKFILE: ${{ needs.update.outputs.lockfile }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$LOCKFILE" | base64 -d > "$RUNNER_TEMP/lazy-lock.json"
+          # プラグイン名ごとに branch と 40 桁の commit だけを持つ JSON 以外は拒否する
+          jq -es '
+            length == 1 and (.[0] | type == "object" and length > 0 and all(.[];
+              type == "object" and keys == ["branch", "commit"]
+              and (.branch | type == "string" and test("\\A[A-Za-z0-9._/-]+\\z"))
+              and (.commit | type == "string" and test("\\A[0-9a-f]{40}\\z"))))
+          ' "$RUNNER_TEMP/lazy-lock.json" > /dev/null
+          cp "$RUNNER_TEMP/lazy-lock.json" .config/nvim/lazy-lock.json
 
       - uses: peter-evans/create-pull-request@v8.1.4
         with:
