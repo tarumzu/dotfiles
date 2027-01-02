@@ -31,6 +31,7 @@ autoload -Uz compinit
 _zcompdump_stale=(${ZDOTDIR:-$HOME}/.zcompdump(N.mh+24))
 if (( ${#_zcompdump_stale} )); then
   compinit
+  touch "${ZDOTDIR:-$HOME}/.zcompdump"   # 変更が無いと dump は書き直されず、毎回フル実行になるため
 else
   compinit -C
 fi
