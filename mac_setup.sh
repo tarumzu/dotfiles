@@ -174,20 +174,21 @@ brew bundle --file="${SCRIPT_DIR}/Brewfile"
 "${SCRIPT_DIR}/asdf_to_mise.sh" || true
 
 # overlay: DOTFILES_OVERLAY=<git URL> を ~/.dotfiles-overlay に clone し
-# Brewfile.local / zsh/local.zsh を取り込む (未指定なら no-op)
+# Brewfile.local / zsh/local.zsh を取り込む。clone 済みなら未指定でも更新する
 OVERLAY_DIR="${DOTFILES_OVERLAY_DIR:-${HOME}/.dotfiles-overlay}"
-if [ -n "${DOTFILES_OVERLAY:-}" ]; then
-  if [ ! -d "$OVERLAY_DIR/.git" ]; then
-    git clone "$DOTFILES_OVERLAY" "$OVERLAY_DIR"
-  else
-    git -C "$OVERLAY_DIR" pull --ff-only 2>/dev/null || true
-  fi
+if [ -d "$OVERLAY_DIR/.git" ]; then
+  git -C "$OVERLAY_DIR" pull --ff-only \
+    || echo "warn: could not update $OVERLAY_DIR; using it as is" >&2
+elif [ -n "${DOTFILES_OVERLAY:-}" ]; then
+  git clone "$DOTFILES_OVERLAY" "$OVERLAY_DIR"
 fi
 if [ -d "$OVERLAY_DIR/.git" ]; then
-  [ -f "$OVERLAY_DIR/Brewfile.local" ] && \
-    ln -nfs "$OVERLAY_DIR/Brewfile.local" "${SCRIPT_DIR}/Brewfile.local"
-  [ -f "$OVERLAY_DIR/zsh/local.zsh" ] && \
-    ln -nfs "$OVERLAY_DIR/zsh/local.zsh" "${HOME}/.zsh/local.zsh"
+  if [ -f "$OVERLAY_DIR/Brewfile.local" ]; then
+    link "$OVERLAY_DIR/Brewfile.local" "${SCRIPT_DIR}/Brewfile.local"
+  fi
+  if [ -f "$OVERLAY_DIR/zsh/local.zsh" ]; then
+    link "$OVERLAY_DIR/zsh/local.zsh" "${HOME}/.zsh/local.zsh"
+  fi
 fi
 # Brewfile.local (overlay 由来 or 手書き) があれば追加インストール
 if [ -f "${SCRIPT_DIR}/Brewfile.local" ]; then
