@@ -27,7 +27,7 @@ brew "atuin"        # 暗号化シェル履歴同期 (Ctrl-R を置換、.config
 cask "herdr-app" if Hardware::CPU.arm? &&
                     (!File.exist?("/Applications/Herdr.app") || Dir.exist?("#{HOMEBREW_PREFIX}/Caskroom/herdr-app"))
 
-# フォント (Nerd Font: nvim devicons / starship アイコン用。ghostty と揃える)
+# フォント (Nerd Font: nvim devicons / starship アイコン用)
 cask "font-jetbrains-mono-nerd-font"
 
 # Android 開発
