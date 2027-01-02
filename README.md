@@ -21,6 +21,16 @@ values — handy for unattended re-runs:
 ./mac_setup.sh -y
 ```
 
+### Migrating from asdf
+
+Language versions are managed by [mise](https://mise.jdx.dev/). If asdf is
+still on the machine, setup runs `asdf_to_mise.sh`, which reinstalls every
+asdf-managed version, global npm package, and `~/.tool-versions` default
+through mise. Project `.tool-versions` files keep working as they are.
+
+asdf is uninstalled only when everything was carried over, and `~/.asdf` and
+`~/.tool-versions` are renamed with a timestamp instead of being deleted.
+
 ## Per-machine extensions
 
 For host-specific tooling that should not live in this repo, two
