@@ -27,12 +27,20 @@ values — handy for unattended re-runs:
 ### Migrating from asdf
 
 Language versions are managed by [mise](https://mise.jdx.dev/). If asdf is
-still on the machine, setup runs `asdf_to_mise.sh`, which reinstalls every
-asdf-managed version, global npm package, and `~/.tool-versions` default
-through mise. Project `.tool-versions` files keep working as they are.
+still on the machine, setup runs `asdf_to_mise.sh`, which installs every
+asdf-managed version through mise, copies the global npm packages, and carries
+the `~/.tool-versions` defaults over. Project `.tool-versions` files keep
+working as they are.
 
-asdf is uninstalled only when everything was carried over, and `~/.asdf` and
-`~/.tool-versions` are renamed with a timestamp instead of being deleted.
+If a version cannot be installed, asdf stays active and the next run tries
+again. Otherwise asdf is uninstalled, and `~/.asdf` and `~/.tool-versions` are
+renamed with a timestamp instead of being deleted.
+
+Two things need manual work:
+
+- Packages installed into other languages, such as gems or pip packages, are
+  not carried over.
+- direnv is no longer loaded. Move `.envrc` settings to `[env]` in `mise.toml`.
 
 ## Per-machine extensions
 
