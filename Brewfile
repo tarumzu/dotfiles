@@ -7,6 +7,7 @@ brew "starship"     # クロスシェルプロンプト
 brew "neovim"
 brew "stylua"       # Lua フォーマッタ (nvim conform)
 brew "shfmt"        # シェルフォーマッタ (nvim conform)
+brew "tree-sitter-cli" # パーサのビルド (nvim-treesitter)
 
 # CLI ツール
 brew "ghq"          # リポジトリ管理 (g エイリアス)
