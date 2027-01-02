@@ -13,6 +13,9 @@ dialog appears — accept it, and the script waits for the install to
 finish before continuing. It then prompts for `user.name` / `user.email`
 and writes them to `~/.gitconfig_user` (kept out of this repo).
 
+Files that already exist where setup puts its symlinks, such as `~/.zshrc`,
+are renamed with a timestamp first, so nothing is lost.
+
 Re-runs are idempotent and show your current identity as the defaults.
 Pass `-y` (or `--yes`) to skip the identity prompts and reuse the existing
 values — handy for unattended re-runs:
