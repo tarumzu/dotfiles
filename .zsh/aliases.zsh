@@ -17,5 +17,8 @@ fi
 # nvim
 alias vim=nvim
 
-# ghq + fzf: リポジトリを選択して cd
-alias g='cd $(ghq root)/$(ghq list | fzf)'
+# ghq + fzf: リポジトリを選択して cd (キャンセルしたら移動しない)
+function g() {
+  local repo
+  repo="$(ghq list | fzf)" && cd "$(ghq root)/$repo"
+}
